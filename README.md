@@ -1,235 +1,231 @@
 <a id="readme-top"></a>
 
-<!-- ESCUDOS DO PROJETO -->
+<!-- PROJECT SHIELDS -->
+<div align="center">
 
 [![Contributors][contributors-shield]][contributors-url]
 [![Forks][forks-shield]][forks-url]
 [![Stargazers][stars-shield]][stars-url]
 [![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
+[![License: MIT][license-shield]][license-url]
 [![LinkedIn][linkedin-shield]][linkedin-url]
 
-<!-- LOGOTIPO DO PROJETO -->
+</div>
+
+<!-- PROJECT HEADER -->
 <br />
 <div align="center">
-  <a href="https://github.com/alissonpef/geotiff_project">
-    <img src="assets/logo.png" alt="Logo" width="80" height="80">
-  </a>
+  <h1>GeoTIFF Tile Server</h1>
 
-  <h3 align="center">GeoTIFF Tile Server</h3>
+  <p>
+    <strong>TypeScript REST API that serves GeoTIFF XYZ raster tiles, VARI layers, and custom spectral indices on the fly.</strong>
+  </p>
 
-  <p align="center">
-    Servidor REST performático em TypeScript/Express para servir tiles XYZ de arquivos GeoTIFF multiespectrais com cálculo dinâmico de índices espectrais e colormaps científicos.
-    <br />
-    <a href="https://github.com/alissonpef/geotiff_project"><strong>Explore a documentação »</strong></a>
-    <br />
-    <br />
-    <a href="https://github.com/alissonpef/geotiff_project/issues/new?labels=bug&template=bug-report.md">Reportar Bug</a>
+  <p>
+    <a href="#about-the-project">About</a>
     &middot;
-    <a href="https://github.com/alissonpef/geotiff_project/issues/new?labels=enhancement&template=feature-request.md">Solicitar Recurso</a>
+    <a href="#built-with">Tech Stack</a>
+    &middot;
+    <a href="#getting-started">Getting Started</a>
+    &middot;
+    <a href="#usage">Usage</a>
+    &middot;
+    <a href="#project-structure">Project Structure</a>
   </p>
 </div>
 
-<!-- ÍNDICE -->
+<!-- TABLE OF CONTENTS -->
 <details>
-  <summary>Índice</summary>
+  <summary><strong>Table of Contents</strong></summary>
   <ol>
     <li>
-      <a href="#sobre-o-projeto">Sobre O Projeto</a>
+      <a href="#about-the-project">About The Project</a>
       <ul>
-        <li><a href="#construído-com">Construído Com</a></li>
+        <li><a href="#built-with">Built With</a></li>
       </ul>
     </li>
     <li>
-      <a href="#começando">Começando</a>
+      <a href="#getting-started">Getting Started</a>
       <ul>
-        <li><a href="#pré-requisitos">Pré-requisitos</a></li>
-        <li><a href="#instalação">Instalação</a></li>
+        <li><a href="#prerequisites">Prerequisites</a></li>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#environment-variables">Environment Variables</a></li>
       </ul>
     </li>
-    <li><a href="#uso">Uso</a></li>
-    <li><a href="#contribuindo">Contribuindo</a></li>
-    <li><a href="#licença">Licença</a></li>
-    <li><a href="#contato">Contato</a></li>
+    <li><a href="#usage">Usage</a></li>
+    <li><a href="#project-structure">Project Structure</a></li>
+    <li><a href="#contributing">Contributing</a></li>
+    <li><a href="#license">License</a></li>
+    <li><a href="#contact">Contact</a></li>
   </ol>
 </details>
 
-<!-- SOBRE O PROJETO -->
+---
 
-## Sobre O Projeto
+## About The Project
 
-O **GeoTIFF Tile Server** é uma API REST de alta performance desenvolvida para carregar, processar e servir imagens aéreas e de satélite no formato GeoTIFF multibanda em mapas web (Leaflet, OpenLayers, Mapbox).
+GeoTIFF Tile Server reads local `.tif` orthomosaics using `geotiff`, reprojects Web Mercator XYZ tile bounds via `proj4` and `global-mercator`, and encodes PNG tiles with `sharp`. Multi-file management (`GeoTiffManager`) caches opened raster datasets in memory with configurable TTL expiration (`CACHE_AGE_MINUTES`).
 
-O projeto resolve a complexidade de manipular grandes arquivos GeoTIFF e calcular índices espectrais sob demanda. Ao invés de pré-renderizar gigabytes de dados estáticos, o servidor gera os tiles de forma dinâmica na CPU e aplica tabelas de cores científicas em milissegundos.
+In addition to RGB tiles, the API evaluates vegetation and spectral indices (such as VARI and custom math expressions parsed at runtime) and maps scalar outputs to colormaps using `chroma-js`. Additional design notes are in [`Architecture.md`](Architecture.md).
 
-<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
+### Built With
 
-### Construído Com
+- [![TypeScript][typescript-shield]][typescript-url]
+- [![Node.js][nodejs-shield]][nodejs-url]
+- [![Express][express-shield]][express-url]
+- [![Jest][jest-shield]][jest-url]
+- [![ESLint][eslint-shield]][eslint-url]
+- [![Prettier][prettier-shield]][prettier-url]
 
-Esta seção lista os principais frameworks e bibliotecas utilizados no desenvolvimento deste projeto:
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-- [![Node.js][Node.js-shield]][Node-url]
-- [![TypeScript][TypeScript-shield]][TypeScript-url]
-- [![Express][Express-shield]][Express-url]
-- [![Sharp][Sharp-shield]][Sharp-url]
-- [![Chroma-js][Chroma-shield]][Chroma-url]
-- [![GeoTIFF][GeoTIFF-shield]][GeoTIFF-url]
+---
 
-<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
+## Getting Started
 
-<!-- COMEÇANDO -->
+### Prerequisites
 
-## Começando
+- Node.js 20+
 
-Para configurar uma cópia local do servidor em execução, siga os passos abaixo.
-
-### Pré-requisitos
-
-Certifique-se de ter o Node.js instalado (versão >= 20.0.0).
-
-- npm
-  ```sh
-  npm install npm@latest -g
-  ```
-
-### Instalação
-
-1. Clone o repositório:
-   ```sh
-   git clone https://github.com/alissonpef/geotiff_project.git
-   ```
-2. Instale os pacotes NPM:
-   ```sh
-   npm install
-   ```
-3. Configure o arquivo `.env` baseado no `.env.example`:
-   ```properties
-   PORT=3001
-   DATA_DIR=./data
-   DEFAULT_GEOTIFF=odm_orthophoto_multi.tif
-   ```
-4. Altere a URL do remote git para evitar pushs acidentais para o projeto base:
-   ```sh
-   git remote set-url origin alissonpef/geotiff_project
-   git remote -v
-   ```
-
-<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
-
-<!-- EXEMPLOS DE USO -->
-
-## Uso
-
-Use esta seção para entender como fazer requisições à API.
-
-### Endpoints e Parâmetros
-
-#### 1. Tiles XYZ RGB Simples
-
-Retorna um tile renderizado com as três primeiras bandas visíveis (Red, Green, Blue) da imagem.
-
-```http
-GET /tile/:tiffId/:z/:x/:y?size=256
-```
-
-**Exemplo:**
+### Installation
 
 ```bash
-curl "http://localhost:3001/tile/odm_orthophoto/20/381004/585533?size=512" -o tile.png
+git clone https://github.com/alissonpef/geotiff_project.git
+cd geotiff_project
+
+# Copy environment template
+cp .env.example .env
+
+# Install dependencies
+npm install
 ```
 
-#### 2. Tiles XYZ de Índices Espectrais
+### Environment Variables
 
-Calcula dinamicamente o índice espectral solicitado aplicando uma paleta de cores.
+| Variable | Description | Required |
+| :--- | :--- | :--- |
+| `PORT` | HTTP server port (defaults to `3001`) | No |
+| `DATA_DIR` | Directory containing `.tif` GeoTIFF files | Yes |
+| `CACHE_AGE_MINUTES` | In-memory GeoTIFF cache TTL in minutes | No |
+| `CORS_ORIGIN` | Allowed CORS origin | No |
+| `DEFAULT_GEOTIFF` | Default `.tif` filename when `tiffId` is omitted | No |
 
-```http
-GET /index/:tiffId/:z/:x/:y?indexName=NDVI&colormap=RdYlGn
-```
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-- `indexName`: NDVI, NDWI, EVI, SAVI, VARI, NDMI, NBR, GNDVI, NDRE ou MSAVI.
-- `equation`: Equação customizada (ex: `(nir-red)/(nir+red)`).
-- `colormap`: `viridis`, `RdYlGn`, `RdYlBu`, `Spectral` ou `Greys`.
+---
 
-**Exemplo:**
+## Usage
 
 ```bash
-curl "http://localhost:3001/index/odm_orthophoto_multi.tif/21/381005/585528?indexName=NDVI&colormap=RdYlGn" -o ndvi.png
+# Run in development mode (watch)
+npm run dev
+
+# Start server
+npm start
+
+# Run Jest unit tests
+npm test
+
+# Lint and format
+npm run lint
+npm run format
 ```
 
-#### 3. Listagem de Índices
+### Endpoints
 
-Lista todos os índices espectrais nativos suportados e suas equações correspondentes.
+| Method | Route | Description |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Health check status |
+| `GET` | `/geotiffs` | List `.tif` files available in `DATA_DIR` |
+| `GET` | `/geotiffs/loaded` | List currently cached GeoTIFF datasets |
+| `POST` | `/geotiffs/load` | Preload a GeoTIFF file into cache |
+| `DELETE` | `/geotiffs/:id` | Unload a GeoTIFF from cache |
+| `GET` | `/tile/:z/:x/:y` | Serve RGB tile from `DEFAULT_GEOTIFF` |
+| `GET` | `/tile/:tiffId/:z/:x/:y` | Serve RGB tile from a specific GeoTIFF |
+| `GET` | `/vari/:z/:x/:y` | Serve VARI vegetation index tile |
+| `GET` | `/vari/:tiffId/:z/:x/:y` | Serve VARI tile from a specific GeoTIFF |
+| `GET` | `/index/list` | List supported spectral indices |
+| `GET` | `/index/colormaps` | List available colormaps |
+| `GET` | `/index/info/:indexName` | Retrieve metadata and formula for an index |
+| `GET` | `/index/:z/:x/:y` | Serve spectral index tile from `DEFAULT_GEOTIFF` |
+| `GET` | `/index/:tiffId/:z/:x/:y` | Serve spectral index tile from a specific GeoTIFF |
 
-```http
-GET /index/list
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+## Project Structure
+
+```text
+├── assets/                 # Project logo
+├── scripts/                # Manual tile and spectral index test scripts
+├── src/
+│   ├── config/             # Environment and app configuration
+│   ├── controllers/        # GeoTIFF, tile, and spectral index controllers
+│   ├── routes/             # Express route definitions
+│   ├── services/           # GeoTIFF manager and tile rendering service
+│   ├── types/              # TypeScript interfaces and types
+│   ├── utils/              # Colormaps, expression parser, spectral indices, and Mercator math
+│   └── index.ts            # Express server entrypoint
+├── tests/                  # Jest test suite
+├── .env.example            # Environment variables template
+├── Architecture.md         # Architecture documentation
+├── LICENSE                 # MIT License
+├── package.json            # Dependencies and scripts
+├── tsconfig.json           # TypeScript compiler configuration
+└── README.md               # Project documentation
 ```
 
-#### 4. VARI (Visual Atmospherically Resistant Index)
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-Calcula o índice VARI diretamente para imagens RGB padrão.
+---
 
-```http
-GET /vari/:tiffId/:z/:x/:y
-```
+## Contributing
 
-#### 5. Integração com Leaflet
+Contributions are welcome. Follow the workflow below:
 
-```javascript
-const ndviLayer = L.tileLayer(
-  'http://localhost:3001/index/odm_orthophoto_multi.tif/{z}/{x}/{y}?indexName=NDVI&colormap=RdYlGn',
-  { maxZoom: 22 },
-);
-ndviLayer.addTo(map);
-```
+1. Fork the project
+2. Create your feature branch (`git checkout -b feature/your-feature`)
+3. Run tests and linter checks to ensure everything passes
+4. Commit your changes (`git commit -m 'feat: add xyz support'`)
+5. Push to the branch (`git push origin feature/your-feature`)
+6. Open a **Pull Request**
 
-<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
-
-<!-- CONTRIBUINDO -->
-
-## Contribuindo
-
-As contribuições são o que tornam a comunidade open source um lugar tão incrível para aprender, inspirar e criar. Qualquer contribuição que você fizer será **muito apreciada**.
-
-Se você tiver alguma sugestão que tornaria isso melhor, por favor faça o fork do repositório e crie um pull request. Você também pode simplesmente abrir uma issue com a tag "enhancement".
-Não se esqueça de dar uma estrela ao projeto! Obrigado novamente!
-
-1. Faça o Fork do Projeto
-2. Crie a sua Branch de Funcionalidade (`git checkout -b feature/FuncionalidadeIncrivel`)
-3. Commit suas Mudanças (`git commit -m 'Adicione alguma FuncionalidadeIncrivel'`)
-4. Faça o Push para a Branch (`git push origin feature/FuncionalidadeIncrivel`)
-5. Abra um Pull Request
-
-### Principais contribuidores:
+### Contributors
 
 <a href="https://github.com/alissonpef/geotiff_project/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=alissonpef/geotiff_project" alt="imagem contrib.rocks" />
+  <img src="https://contrib.rocks/image?repo=alissonpef/geotiff_project" alt="Project Contributors" />
 </a>
 
-<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-<!-- LICENÇA -->
+---
 
-## Licença
+## License
 
-Distribuído sob a Licença MIT. Veja `LICENSE` para mais informações.
+Distributed under the **MIT** License. See [`LICENSE`](LICENSE) for more information.
 
-<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-<!-- CONTATO -->
+---
 
-## Contato
+## Contact
 
-Alisson Pereira Ferreira - alissonpef@gmail.com - [LinkedIn](https://www.linkedin.com/in/alisson-pereira-ferreira/)
+**Álisson Pereira Ferreira**
 
-Link do Projeto: [https://github.com/alissonpef/geotiff_project](https://github.com/alissonpef/geotiff_project)
+- Email: [alissonpef@gmail.com](mailto:alissonpef@gmail.com)
+- LinkedIn: [linkedin.com/in/alisson-pereira-ferreira](https://www.linkedin.com/in/alisson-pereira-ferreira/)
+- GitHub: [@alissonpef](https://github.com/alissonpef)
 
-<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
+Repository: [https://github.com/alissonpef/geotiff_project](https://github.com/alissonpef/geotiff_project)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
 
 Made with ❤️ by **Alisson Pereira**.
 
-<!-- MARKDOWN LINKS & IMAGES -->
+<!-- MARKDOWN SHIELDS & URL REFERENCES -->
 
 [contributors-shield]: https://img.shields.io/github/contributors/alissonpef/geotiff_project.svg?style=for-the-badge
 [contributors-url]: https://github.com/alissonpef/geotiff_project/graphs/contributors
@@ -239,19 +235,19 @@ Made with ❤️ by **Alisson Pereira**.
 [stars-url]: https://github.com/alissonpef/geotiff_project/stargazers
 [issues-shield]: https://img.shields.io/github/issues/alissonpef/geotiff_project.svg?style=for-the-badge
 [issues-url]: https://github.com/alissonpef/geotiff_project/issues
-[license-shield]: https://img.shields.io/github/license/alissonpef/geotiff_project.svg?style=for-the-badge
-[license-url]: https://github.com/alissonpef/geotiff_project/blob/main/LICENSE
+[license-shield]: https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge
+[license-url]: LICENSE
 [linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
 [linkedin-url]: https://www.linkedin.com/in/alisson-pereira-ferreira/
-[Node.js-shield]: https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white
-[Node-url]: https://nodejs.org/
-[TypeScript-shield]: https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white
-[TypeScript-url]: https://www.typescriptlang.org/
-[Express-shield]: https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white
-[Express-url]: https://expressjs.com/
-[Sharp-shield]: https://img.shields.io/badge/Sharp-990000?style=for-the-badge&logo=sharp&logoColor=white
-[Sharp-url]: https://sharp.pixelplumbing.com/
-[Chroma-shield]: https://img.shields.io/badge/Chroma.js-FF6F00?style=for-the-badge&logo=chroma&logoColor=white
-[Chroma-url]: https://gka.github.io/chroma.js/
-[GeoTIFF-shield]: https://img.shields.io/badge/GeoTIFF.js-228B22?style=for-the-badge&logo=geotiff&logoColor=white
-[GeoTIFF-url]: https://geotiffjs.github.io/
+[typescript-shield]: https://img.shields.io/badge/TypeScript-5+-3178C6?style=for-the-badge&logo=typescript&logoColor=white
+[typescript-url]: https://www.typescriptlang.org/
+[nodejs-shield]: https://img.shields.io/badge/Node.js-20+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white
+[nodejs-url]: https://nodejs.org/
+[express-shield]: https://img.shields.io/badge/Express-5.x-000000?style=for-the-badge&logo=express&logoColor=white
+[express-url]: https://expressjs.com/
+[jest-shield]: https://img.shields.io/badge/Jest-30.x-C21325?style=for-the-badge&logo=jest&logoColor=white
+[jest-url]: https://jestjs.io/
+[eslint-shield]: https://img.shields.io/badge/Linter-ESLint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white
+[eslint-url]: https://eslint.org/
+[prettier-shield]: https://img.shields.io/badge/Formatter-Prettier-F7B93E?style=for-the-badge&logo=prettier&logoColor=black
+[prettier-url]: https://prettier.io/
